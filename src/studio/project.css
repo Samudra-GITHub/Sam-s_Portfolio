@@ -194,7 +194,7 @@
 .st-page__head + .st-about { padding-top: clamp(56px, 6vw, 96px); }
 .st-page__head + .st-universe .st-universe__head .st-title,
 .st-page__head + .st-about .st-about__head .st-title { display: none; }
-.st-page--contact .st-contact { margin-top: 0; min-height: 100svh; align-content: end; padding-top: 160px; }
+.st-page--contact .cr-contact { margin-top: 0; min-height: 100svh; padding-top: 140px; border-top: 0; }
 .st-nav--dark { color: var(--st-ivory); }
 
 .st-lost { min-height: 100svh; display: grid; align-content: center; gap: 24px; padding: 120px var(--st-margin) 64px; }

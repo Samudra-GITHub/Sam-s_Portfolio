@@ -1,0 +1,113 @@
+/* About (the signature) and Contact (the calling card), in the Casting Room language. */
+
+/* ---------------- about ---------------- */
+.cr-about {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--st-gutter);
+  row-gap: clamp(40px, 5vw, 72px);
+  padding: var(--st-section) var(--st-margin) 0;
+}
+.cr-about__label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 500 0.75rem/1 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cr-about__label::after { content: ''; flex: 1; height: 1px; background: var(--cr-hair); }
+/* the one element that breaks the grid: the signature runs past the left margin */
+.cr-sign { display: block; overflow: visible; }
+.cr-sign path { fill: none; stroke: var(--cr-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cr-sign path:last-child { stroke: var(--cr-copper); stroke-width: 2; }
+.cr-about__sign { grid-column: 1 / 9; width: calc(100% + var(--st-margin)); margin-left: calc(var(--st-margin) * -0.6); }
+.cr-about__bio { grid-column: 6 / 13; margin: 0; font: 400 clamp(1.75rem, 3vw, 3rem)/1.12 var(--cr-serif); letter-spacing: -0.015em; text-wrap: pretty; }
+.cr-about__now { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--st-gutter); margin: 0; }
+.cr-about__now div { padding-top: 16px; border-top: 1px solid var(--cr-ink); }
+.cr-about__now dt { font: 500 0.6875rem/1.4 var(--cr-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ink-2); }
+.cr-about__now dt span { color: var(--cr-copper-text); }
+.cr-about__now dd { margin: 10px 0 0; max-width: 36ch; }
+.cr-about__facets { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: var(--st-gutter); }
+.cr-about__facets div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--cr-hair); }
+.cr-about__facets dt { font: 400 1.25rem/1.2 var(--cr-serif); }
+.cr-about__facets dd { margin: 0; color: var(--cr-ink-2); font-size: 0.9375rem; }
+.cr-about__credits { grid-column: 1 / -1; }
+.cr-about__credits h3 { margin: 0 0 12px; }
+.cr-about__credits ul { list-style: none; margin: 0; padding: 0; }
+.cr-about__credits li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cr-hair); }
+
+/* ---------------- contact ---------------- */
+.cr-contact {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--st-gutter);
+  row-gap: clamp(48px, 6vw, 96px);
+  align-items: center;
+  margin-top: var(--st-section);
+  padding: var(--st-section) var(--st-margin) 32px;
+  border-top: 1px solid var(--cr-hair);
+}
+.cr-contact__text { grid-column: 1 / 7; display: grid; gap: 28px; }
+.studio .cr-contact__title { margin: 0; font: 400 clamp(3.5rem, 8.4vw, 9.5rem)/0.9 var(--cr-serif); letter-spacing: -0.025em; white-space: pre-line; }
+.cr-contact .st-lead { max-width: 30ch; }
+.cr-contact .st-foot { grid-column: 1 / -1; }
+
+/* the calling card: a small ink card that floats and turns toward you */
+.cr-call { grid-column: 8 / 13; justify-self: center; width: min(100%, 440px); perspective: 1200px; animation: cr-float 7s ease-in-out infinite; }
+@keyframes cr-float { 50% { translate: 0 -10px; } }
+.cr-call__card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  position: relative;
+  aspect-ratio: 3.5 / 2.2;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  padding: 22px 24px 14px;
+  border-radius: 6px;
+  color: var(--cr-bone);
+  background:
+    radial-gradient(90% 70% at var(--gx) 0%, rgb(255 255 255 / 0.09), transparent 60%),
+    var(--cr-ink);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.14),
+    -14px 0 40px -26px rgb(196 98 45 / 0.8),
+    0 40px 60px -36px rgb(13 14 16 / 0.75);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+}
+.cr-call__top { display: flex; align-items: center; justify-content: space-between; margin: 0; font: 500 0.6875rem/1 var(--cr-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ash); }
+.cr-call__card .st-mark { --mark-cut: var(--cr-ink); color: var(--cr-bone); }
+.cr-call__name { margin: 14px 0 0; font: 400 clamp(2rem, 3.2vw, 2.75rem)/1 var(--cr-serif); letter-spacing: -0.02em; }
+.cr-call__role { margin: 6px 0 0; font-size: 0.875rem; color: var(--cr-ash); }
+.cr-call__links { align-self: end; list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(236 232 223 / 0.16); }
+.cr-call__links a {
+  display: grid;
+  grid-template-columns: 2em 6.5em 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+  border-bottom: 1px solid rgb(236 232 223 / 0.1);
+  font: 500 0.75rem/1 var(--cr-mono);
+  transition: color 0.2s;
+}
+.cr-call__links li:last-child a { border-bottom: 0; }
+.cr-call__n { color: var(--cr-copper); }
+.cr-call__label { text-transform: uppercase; letter-spacing: 0.08em; }
+.cr-call__handle { color: var(--cr-ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-call__links a:hover, .cr-call__links a:focus-visible { color: var(--cr-copper); }
+.cr-call__links a:focus-visible { outline: 1.5px solid var(--cr-copper); outline-offset: 2px; }
+
+@media (max-width: 899px) {
+  .cr-about__sign, .cr-about__bio, .cr-contact__text, .cr-call { grid-column: 1 / -1; }
+  .cr-about__sign { width: 100%; margin-left: 0; }
+  .cr-about__now { grid-template-columns: 1fr; }
+  .cr-call__card { aspect-ratio: auto; min-height: 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-call { animation: none; }
+}

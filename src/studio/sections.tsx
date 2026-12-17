@@ -10,7 +10,10 @@ import { cover } from './media';
 import { Kinetic } from './Kinetic';
 import { createField } from './field';
 import { GROUPS } from './groups';
+import Monogram from '../components/core/Monogram';
+import Signature from './Signature';
 import './sections.css';
+import './about.css';
 
 /* ============================================================ Project universe */
 
@@ -106,54 +109,29 @@ export function Universe() {
 
 /* ============================================================ About */
 
-/**
- * The editorial montage: the roles set huge, with real screens from the work laid over and under them at different
- * depths. The pictures repeat what the work section shows, so they are decorative here and hidden from screen readers.
- */
-const MONTAGE: { slug: string; depth: number }[] = [
-  { slug: 'wednesday', depth: 0.6 },
-  { slug: 'rinti-ai', depth: 1.1 },
-  { slug: 'tarang', depth: 1.6 },
-  { slug: 'akasha-lens', depth: 0.4 },
-  { slug: 'krama', depth: 1.3 },
-];
-function Montage() {
-  const shots = MONTAGE.map((m) => ({ ...m, shot: cover(m.slug) })).filter((m) => m.shot);
-  return (
-    <div className="st-montage" aria-hidden="true">
-      <p className="st-montage__words">
-        {config.about.roles.map((r) => (
-          <span key={r} className="st-montage__word">{r}</span>
-        ))}
-      </p>
-      {shots.map((m, i) => (
-        <figure key={m.slug} className={`st-montage__shot st-montage__shot--${i}`} data-depth={m.depth}>
-          <img src={m.shot!.src} alt="" width={m.shot!.w} height={m.shot!.h} loading="lazy" decoding="async" />
-        </figure>
-      ))}
-    </div>
-  );
-}
-
-/** calm: the about page's version, type only, without the montage of screens */
-export function About({ calm = false }: { calm?: boolean }) {
+/** no photograph: the name signed by hand as you scroll, then the bio in his own words (src/data) and what he is on now */
+export function About({ page = false }: { page?: boolean }) {
   const team = projects.filter((p) => p.team);
+  const Title = page ? 'h1' : 'h2';
+  const now: [string, string][] = [
+    ['Interested in', config.about.interests],
+    ['Learning', config.about.learning],
+    ['Trying out', config.about.experimenting],
+  ];
   return (
-    <section id="about" className="st-about" data-reveal aria-labelledby="st-about-title">
-      <div className="st-about__head">
-        <Kinetic as="h2" id="st-about-title" className="st-title st-title--big" text="About" />
-        <p className="st-statement st-statement--flush" data-r>
-          {config.about.roles.map((r, i) => (
-            <span key={r}>
-              {i === 0 ? r[0].toUpperCase() + r.slice(1) : r}
-              {i < config.about.roles.length - 2 ? ', ' : i === config.about.roles.length - 2 ? ' and ' : '.'}
-            </span>
-          ))}
-        </p>
-        <p className="st-body" data-r>{config.about.interests}</p>
-      </div>
-      {!calm && <Montage />}
-      <dl className="st-facets">
+    <section id="about" className="cr-about" data-reveal aria-labelledby="st-about-title">
+      <Title id="st-about-title" className="cr-about__label">About</Title>
+      <Signature className="cr-about__sign" />
+      <p className="cr-about__bio" data-r>{config.about.bio}</p>
+      <dl className="cr-about__now" data-r>
+        {now.map(([k, v], i) => (
+          <div key={k}>
+            <dt><span>{String(i + 1).padStart(2, '0')}</span> / {k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="cr-about__facets">
         {config.about.facets.map((f) => (
           <div key={f.key} data-r>
             <dt>{f.title}</dt>
@@ -162,7 +140,7 @@ export function About({ calm = false }: { calm?: boolean }) {
         ))}
       </dl>
       {team.length > 0 && (
-        <div className="st-credits" data-r>
+        <div className="cr-about__credits" data-r>
           <h3 className="st-meta">Team work, credited</h3>
           <ul>
             {team.map((p) => (
@@ -422,7 +400,7 @@ export function Toolkit() {
 const YEAR = new Date().getFullYear();
 const handle = (url: string) => url.replace(/\/+$/, '').split('/').pop() ?? url;
 
-export function Contact() {
+export function Contact({ page = false }: { page?: boolean }) {
   const c = config.contact;
   const links = [
     { label: 'Instagram', url: real(c.instagram) },
@@ -432,27 +410,84 @@ export function Contact() {
   ].filter((l): l is { label: string; url: string } => Boolean(l.url));
 
   return (
-    <section id="contact" className="st-contact" data-ground="ink" data-reveal aria-labelledby="st-contact-title">
-      <Kinetic as="h2" id="st-contact-title" className="st-contact__title" mode="drop" text={'Let’s build\nsomething.'} />
-      <p className="st-lead" data-r>
-        The quickest way to reach me is a message on any of these.
-      </p>
-      <ul className="st-contact__links">
-        {links.map((l) => (
-          <li key={l.label} data-r>
-            <a href={l.url} target="_blank" rel="noreferrer">
-              <span className="st-contact__label">{l.label}</span>
-              <span className="st-meta">{handle(l.url)}</span>
-              <span aria-hidden="true" className="st-contact__arrow">↗</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <section id="contact" className="cr-contact" data-reveal aria-labelledby="st-contact-title">
+      <div className="cr-contact__text">
+        <Kinetic as={page ? 'h1' : 'h2'} id="st-contact-title" className="cr-contact__title" mode="drop" text={'Let’s build\nsomething.'} />
+        <p className="st-lead" data-r>
+          The quickest way to reach me is a message on any of these.
+        </p>
+      </div>
+      <CallingCard links={links} />
       <footer className="st-foot">
         <p className="st-meta">© {YEAR} {config.name}</p>
         <p className="st-meta">Built with React, three.js and GSAP. Set in Instrument Serif, Geist and Geist Mono.</p>
         <a className="st-meta" href="#main">Back to top ↑</a>
       </footer>
     </section>
+  );
+}
+
+/**
+ * The calling card: name, what he does, and the three ways to reach him, on a small card that floats and turns
+ * toward the pointer (damped, paused off screen). Reduced motion keeps it still.
+ */
+function CallingCard({ links }: { links: { label: string; url: string }[] }) {
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = card.current;
+    if (!el || matches(MQ.reducedMotion)) return;
+    let rx = 0, ry = 0, tx = 0, ty = 0, raf = 0, on = false;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      ty = Math.max(-1, Math.min(1, dx * 2.2)) * 16;
+      tx = -Math.max(-1, Math.min(1, dy * 2.2)) * 12;
+    };
+    const frame = () => {
+      rx += (tx - rx) * 0.08;
+      ry += (ty - ry) * 0.08;
+      el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      el.style.setProperty('--gx', `${(50 + ry * 3).toFixed(1)}%`);
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (on) raf = requestAnimationFrame(frame);
+    });
+    io.observe(el);
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', move);
+    };
+  }, []);
+  return (
+    <div className="cr-call" data-r>
+      <div ref={card} className="cr-call__card">
+        <p className="cr-call__top">
+          <Monogram size={32} className="st-mark" />
+          <span>{config.studio}</span>
+        </p>
+        <p className="cr-call__name">{config.name}</p>
+        <p className="cr-call__role">Designer &amp; developer</p>
+        <ul className="cr-call__links">
+          {links.map((l, i) => (
+            <li key={l.label}>
+              <a href={l.url} target="_blank" rel="noreferrer">
+                <span className="cr-call__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="cr-call__label">{l.label}</span>
+                <span className="cr-call__handle">{handle(l.url)}</span>
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

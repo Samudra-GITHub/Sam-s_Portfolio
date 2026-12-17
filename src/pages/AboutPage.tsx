@@ -9,10 +9,7 @@ export default function AboutPage() {
   useStudioMotion(root);
   return (
     <StudioPage rootRef={root}>
-      <header className="st-page__head">
-        <h1 className="st-page__title"><span className="st-clip"><span data-line>About</span></span></h1>
-      </header>
-      <About calm />
+      <About page />
       <Toolkit />
       <Experiments />
       <Contact />

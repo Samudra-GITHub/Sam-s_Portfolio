@@ -8,8 +8,8 @@ export default function ContactPage() {
   const root = useRef<HTMLElement>(null);
   useStudioMotion(root);
   return (
-    <StudioPage rootRef={root} tone="dark" className="st-page--contact">
-      <Contact />
+    <StudioPage rootRef={root} className="st-page--contact">
+      <Contact page />
     </StudioPage>
   );
 }
