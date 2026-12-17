@@ -216,7 +216,8 @@ function WeightStudy() {
     };
   }, []);
   return (
-    <p ref={ref} className="st-weight" aria-label="Weight">
+    <p ref={ref} className="st-weight">
+      <span className="sr-only">Weight</span>
       {'Weight'.split('').map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}
     </p>
   );
@@ -268,7 +269,8 @@ function ScrubStudy() {
     return () => ctx.revert();
   }, []);
   return (
-    <p ref={ref} className="st-scrub" aria-label="Choreography">
+    <p ref={ref} className="st-scrub">
+      <span className="sr-only">Choreography</span>
       {'Choreography'.split('').map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}
     </p>
   );

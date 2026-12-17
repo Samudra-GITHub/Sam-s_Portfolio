@@ -4,18 +4,34 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#123a8c" />
+    <meta name="theme-color" content="#f5f3ee" />
     <title>Samudra Kar | Creative developer &amp; designer</title>
     <meta
       name="description"
-      content="Portfolio of Samudra Kar: tactile interfaces, experimental web toys and AI tools. Seven project worlds, a roaming cartoon buddy and one hidden door."
+      content="Portfolio of Samudra Kar, designer and developer: interactive interfaces, web experiences and AI tools."
     />
     <meta property="og:title" content="Samudra Kar | Creative developer &amp; designer" />
-    <meta property="og:description" content="Tactile interfaces, experimental web toys and AI tools." />
+    <meta property="og:description" content="Interactive interfaces, web experiences and AI tools." />
     <meta property="og:type" content="website" />
+    <!-- first paint before the app's JavaScript: the ivory ground and, on the home page, the name where the hero sets it.
+         React replaces all of it when it mounts. -->
+    <style>
+      html { background: #f5f3ee; color: #17191d; }
+      body { margin: 0; }
+      .boot { display: none; box-sizing: border-box; min-height: 100svh; padding: 8vh clamp(20px, 2.4vw, 40px) 96px; flex-direction: column; justify-content: center; }
+      .is-home .boot { display: flex; }
+      .boot__name { margin: 0; display: flex; justify-content: space-between; gap: 0.06em; font: 700 clamp(4.25rem, 9.4vw, 10.5rem)/0.86 'Sora Variable', 'Sora', system-ui, sans-serif; letter-spacing: -0.06em; text-transform: uppercase; }
+      .boot__role { margin: 0.85em 0 0; text-align: right; font: 300 clamp(2rem, 3.4vw, 3.25rem)/1 'Sora Variable', 'Sora', system-ui, sans-serif; letter-spacing: -0.03em; }
+      @media (max-width: 899px) {
+        .boot__name { flex-wrap: wrap; justify-content: flex-start; font-size: 16.5vw; padding-top: 12vh; }
+        .boot__name span:last-child { margin-left: auto; }
+        .boot__role { text-align: left; font-size: 1.75rem; margin-top: 0.35em; }
+      }
+    </style>
+    <script>if (location.pathname === '/') document.documentElement.className = 'is-home';</script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" aria-hidden="true"><p class="boot__name"><span>Samudra</span><span>Kar</span></p><p class="boot__role">Designer &amp; Developer</p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
