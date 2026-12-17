@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f3ee" />
+    <meta name="theme-color" content="#ece8df" />
     <title>Samudra Kar | Creative developer &amp; designer</title>
     <meta
       name="description"
@@ -13,25 +13,21 @@
     <meta property="og:title" content="Samudra Kar | Creative developer &amp; designer" />
     <meta property="og:description" content="Interactive interfaces, web experiences and AI tools." />
     <meta property="og:type" content="website" />
-    <!-- first paint before the app's JavaScript: the ivory ground and, on the home page, the name where the hero sets it.
+    <!-- first paint before the app's JavaScript: the bone ground and, on the home page, the hero's sentence where it sets.
          React replaces all of it when it mounts. -->
     <style>
-      html { background: #f5f3ee; color: #17191d; }
+      html { background: #ece8df; color: #0d0e10; }
       body { margin: 0; }
-      .boot { display: none; box-sizing: border-box; min-height: 100svh; padding: 8vh clamp(20px, 2.4vw, 40px) 96px; flex-direction: column; justify-content: center; }
+      .boot { display: none; box-sizing: border-box; min-height: 100svh; padding: 120px clamp(20px, 2.4vw, 40px) calc(104px + 9rem); flex-direction: column; justify-content: flex-end; }
       .is-home .boot { display: flex; }
-      .boot__name { margin: 0; display: flex; justify-content: space-between; gap: 0.06em; font: 700 clamp(4.25rem, 9.4vw, 10.5rem)/0.86 'Sora Variable', 'Sora', system-ui, sans-serif; letter-spacing: -0.06em; text-transform: uppercase; }
-      .boot__role { margin: 0.85em 0 0; text-align: right; font: 300 clamp(2rem, 3.4vw, 3.25rem)/1 'Sora Variable', 'Sora', system-ui, sans-serif; letter-spacing: -0.03em; }
-      @media (max-width: 899px) {
-        .boot__name { flex-wrap: wrap; justify-content: flex-start; font-size: 16.5vw; padding-top: 12vh; }
-        .boot__name span:last-child { margin-left: auto; }
-        .boot__role { text-align: left; font-size: 1.75rem; margin-top: 0.35em; }
-      }
+      .boot__title { margin: 0; max-width: 84%; font: 400 clamp(3.5rem, 9.2vw, 10.5rem)/0.9 'Instrument Serif', Georgia, serif; letter-spacing: -0.025em; }
+      .boot__title em { font-style: italic; }
+      @media (max-width: 899px) { .boot { padding-bottom: calc(104px + 14rem); } .boot__title { max-width: none; } }
     </style>
     <script>if (location.pathname === '/') document.documentElement.className = 'is-home';</script>
   </head>
   <body>
-    <div id="root"><div class="boot" aria-hidden="true"><p class="boot__name"><span>Samudra</span><span>Kar</span></p><p class="boot__role">Designer &amp; Developer</p></div></div>
+    <div id="root"><div class="boot" aria-hidden="true"><p class="boot__title">Digital spaces that feel <em>physical.</em></p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

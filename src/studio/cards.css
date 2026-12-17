@@ -1,0 +1,118 @@
+/* The card field (CardField.tsx): small cards dealt on a table in 3D, the pointer as the camera. */
+.cr-field {
+  --cw: 180px;
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(16px, 3vh, 32px);
+  /* clears the nav at the top and the Ask pill at the bottom */
+  padding: clamp(88px, 12vh, 120px) var(--st-margin) 96px;
+  overflow: clip;
+}
+
+/* ---------------- the head: title, the kinds, the way out ---------------- */
+.cr-field__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 40px; position: relative; z-index: 2; }
+.cr-field__title { margin: 0; font: 400 clamp(2.75rem, 5.6vw, 5.5rem)/0.9 var(--cr-serif); letter-spacing: -0.025em; }
+.cr-field__lead { margin: 0; max-width: 34ch; color: var(--cr-ink-2); }
+.cr-field__menu { display: flex; flex-wrap: wrap; gap: 4px 22px; flex-basis: 100%; order: 3; border-top: 1px solid var(--cr-hair); }
+.cr-field__menu button {
+  position: relative;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cr-ink-2);
+  font: 500 0.75rem/1 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.cr-field__menu button:hover { color: var(--cr-ink); }
+.cr-field__menu button[aria-pressed='true'] { color: var(--cr-copper-text); }
+/* the chosen kind hangs from the menu's hairline by a copper tick */
+.cr-field__menu button[aria-pressed='true']::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--cr-copper); }
+.cr-field__more { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 0.75rem/1 var(--cr-mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; background: linear-gradient(var(--cr-copper), var(--cr-copper)) 0 calc(50% + 0.8em) / 0 1px no-repeat; transition: background-size 0.4s var(--cr-ease); }
+.cr-field__more:hover, .cr-field__more:focus-visible { background-size: 100% 1px; }
+
+/* ---------------- the table ---------------- */
+.cr-field__stage { position: relative; min-height: 0; perspective: var(--persp); perspective-origin: 50% 35%; }
+.cr-field__table { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: rotateX(14deg); }
+.cr-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  margin: calc(var(--cw) * -0.72) 0 0 calc(var(--cw) / -2);
+  filter: blur(var(--blur, 0px));
+  transition: filter 0.6s var(--cr-ease), opacity 0.6s var(--cr-ease);
+  will-change: transform;
+}
+.cr-card.is-out { opacity: 0.26; }
+.cr-card:hover, .cr-card:focus-within { filter: none; }
+.cr-card__link { display: block; text-decoration: none; color: inherit; }
+.cr-card__link:focus-visible { outline: none; }
+.cr-card__link:focus-visible .cr-card__face { outline: 1.5px solid var(--cr-copper); outline-offset: 5px; }
+
+/* the face: a bevelled slab, lit from the left */
+.cr-card__face {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--card-bg, var(--cr-ink));
+  color: var(--card-fg, var(--cr-bone));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.28),
+    inset -1px -1px 0 rgb(0 0 0 / 0.25),
+    -6px 0 18px -14px rgb(196 98 45 / 0.6),
+    0 22px 34px -22px rgb(13 14 16 / 0.6);
+}
+.cr-card__face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 12% 0; }
+/* the sheen slides across as the card turns toward you */
+.cr-card__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 70% at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.42), transparent 55%);
+  opacity: var(--shine, 0);
+  pointer-events: none;
+}
+.cr-card:hover .cr-card__face::after, .cr-card:focus-within .cr-card__face::after { opacity: 0.25; }
+.cr-card__line { position: absolute; inset: auto 12px 12px; font: 400 clamp(1rem, calc(var(--cw) / 9), 1.6rem)/1.05 var(--cr-serif); letter-spacing: -0.01em; }
+.cr-card__cap { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.cr-card__n { font: 500 0.6875rem/1 var(--cr-mono); color: var(--cr-copper-text); }
+.cr-card__name { font: 400 1.1875rem/1.1 var(--cr-serif); letter-spacing: -0.01em; }
+.cr-card__meta { display: none; margin-top: 4px; font: 500 0.6875rem/1.4 var(--cr-mono); color: var(--cr-ink-2); }
+/* the notes reach out past the card; the description note may wrap */
+.cr-card .cr-note__label { max-width: 22ch; white-space: normal; }
+
+/* the flight to the case study: a copy of the face, flipped up to the middle of the screen */
+.cr-card__ghost { position: fixed; z-index: 80; margin: 0; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
+
+/* ---------------- phones and reduced motion: a plain grid of the same cards ---------------- */
+.cr-field.is-flat { min-height: 0; }
+.cr-field.is-flat .cr-field__stage { perspective: 900px; }
+.cr-field.is-flat .cr-field__table {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 36px 20px;
+  transform: none;
+  transition: transform 0.5s var(--cr-ease);
+  touch-action: pan-y;
+}
+.cr-field.is-flat .cr-card { position: relative; left: auto; top: auto; width: auto; margin: 0; filter: none; transform: none; will-change: auto; }
+.cr-field.is-flat .cr-card__meta { display: block; }
+@media (hover: none) { .cr-field .cr-notes { display: none; } .cr-card__meta { display: block; } }
+@media (max-width: 899px) {
+  .cr-field { padding-top: 96px; }
+  .cr-field.is-flat .cr-field__table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  .cr-field.is-flat .cr-notes { display: none; }
+  .cr-field__more { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-card, .cr-field.is-flat .cr-field__table { transition: opacity 0.3s; }
+}

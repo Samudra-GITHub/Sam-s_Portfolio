@@ -180,7 +180,7 @@ export function About({ calm = false }: { calm?: boolean }) {
 
 /* ============================================================ Experiments */
 
-/** study 01: each letter's weight follows the pointer's distance (Sora is variable, 100 to 800) */
+/** study 01: each letter's weight follows the pointer's distance (Geist is variable, 100 to 900) */
 function WeightStudy() {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -450,7 +450,7 @@ export function Contact() {
       </ul>
       <footer className="st-foot">
         <p className="st-meta">© {YEAR} {config.name}</p>
-        <p className="st-meta">Built with React, three.js and GSAP. Set in Sora, Inter and IBM Plex Mono.</p>
+        <p className="st-meta">Built with React, three.js and GSAP. Set in Instrument Serif, Geist and Geist Mono.</p>
         <a className="st-meta" href="#main">Back to top ↑</a>
       </footer>
     </section>

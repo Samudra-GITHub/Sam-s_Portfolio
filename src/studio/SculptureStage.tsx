@@ -24,8 +24,8 @@ function home(prev: Place, compact: boolean): Place {
   const vw = window.innerWidth, vh = window.innerHeight;
   // 0 with the name in view, 1 once it has scrolled about half a screen away
   const j = smooth((vh * 0.42 - (r.top + r.height / 2)) / (vh * 0.5));
-  // the band reads about 2.85 times as wide as it is tall
-  const bigH = Math.min(vh * (compact ? 0.3 : 0.46), (r.width / 2.85) * (compact ? 1.15 : 0.95));
+  // the hero's box is the band, oversized and cut off by the right edge (.cr-hero__form)
+  const bigH = r.height;
   const smallH = vh * (compact ? 0.05 : 0.075);
   const big = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
   const small = { cx: vw - (smallH * 1.45 + (compact ? 20 : 40)), cy: (compact ? 64 : 76) + smallH / 2 };

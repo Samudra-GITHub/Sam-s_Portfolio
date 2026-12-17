@@ -12,8 +12,8 @@
   margin: 0;
   font-family: var(--st-display);
   font-size: clamp(3.5rem, 10vw, 11rem);
-  font-weight: 700;
-  letter-spacing: -0.06em;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   line-height: 0.88;
   overflow-wrap: anywhere;
 }
@@ -41,9 +41,57 @@
 .st-case__facts dd { margin: 0; }
 /* the honest line: live or not, and the first sentence of its status */
 .st-case__state { grid-column: 1 / 7; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; color: var(--st-ink-2); max-width: 60ch; }
-.st-case__state span { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 25 29 / 0.2); font-family: var(--st-mono); font-size: var(--st-t-meta); color: var(--st-graphite); }
+.st-case__state span { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(13 14 16 / 0.2); font-family: var(--st-mono); font-size: var(--st-t-meta); color: var(--st-graphite); }
 .st-case__state.is-live span::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--st-cobalt); }
 .st-case__actions { grid-row: 1; grid-column: 10 / 13; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+
+/* ---------------- case study: the dark room ---------------- */
+/* inside the room the studio's ink and paper trade places, so every case component reads light on dark */
+.cr-room {
+  --st-graphite: var(--cr-bone);
+  --st-ivory: var(--cr-ink);
+  --st-ink-2: var(--cr-ash);
+  --st-cobalt-ink: var(--cr-copper);
+  --cr-hair: rgb(236 232 223 / 0.16);
+  color: var(--cr-bone);
+}
+.cr-room .st-case__state span { box-shadow: inset 0 0 0 1px rgb(236 232 223 / 0.3); }
+.cr-room .st-case__crumb a:hover { color: var(--cr-copper); }
+.cr-room__hero { --px: 0; --py: 0; }
+.cr-room__hero .st-case__title { text-align: center; }
+.cr-room__hero > .st-meta:not(.st-case__crumb) { text-align: center; }
+/* the object: one slab, side-lit in copper, turned a little toward you and further toward the pointer */
+.cr-room__object {
+  position: relative;
+  justify-self: center;
+  width: min(56vw, 760px);
+  margin: clamp(32px, 6vh, 72px) 0 clamp(24px, 4vh, 48px);
+  perspective: 1600px;
+}
+.cr-room__slab {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--plate-bg);
+  color: var(--plate-fg);
+  transform: rotateX(calc(8deg - var(--py) * 6deg)) rotateY(calc(-12deg + var(--px) * 10deg));
+  transition: transform 0.9s var(--cr-ease);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.22),
+    -18px 0 60px -30px rgb(196 98 45 / 0.75),
+    0 60px 90px -50px rgb(0 0 0 / 0.9);
+}
+.cr-room__slab img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.cr-room__slab p { margin: 0; height: 100%; display: grid; align-content: end; padding: 7%; font: 400 clamp(1.75rem, 3.4vw, 3.25rem)/1.05 var(--cr-serif); }
+/* a pool of copper light on the floor under it */
+.cr-room__object::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -14%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgb(196 98 45 / 0.28), transparent); pointer-events: none; }
+@media (max-width: 899px) {
+  .cr-room__object { width: 100%; }
+  .cr-room__object .cr-notes { display: none; }
+  .cr-room__slab { transform: rotateX(6deg) rotateY(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .cr-room__slab { transform: none; transition: none; } }
 
 /* ---------------- case study: pictures ---------------- */
 .st-case__media { padding: 0 var(--st-margin); display: grid; gap: clamp(48px, 6vw, 96px); }
@@ -112,9 +160,10 @@
 .st-case__col h2 { margin-top: 12px; }
 .st-case__col h2:first-child { margin-top: 0; }
 .st-case__desc { margin: 0; font-size: var(--st-t-lead); line-height: 1.5; max-width: 40ch; }
-.st-case__status { margin: 8px 0 0; padding: 18px 20px; border-radius: 12px; background: var(--st-stone); display: grid; gap: 4px; max-width: 52ch; }
+/* the honest status: a copper hairline beside it, no box */
+.st-case__status { margin: 8px 0 0; padding: 2px 0 2px 18px; border-left: 1px solid var(--cr-copper); display: grid; gap: 6px; max-width: 52ch; }
 .st-case__tech { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.st-case__tech li { font-size: 0.9375rem; padding: 6px 14px; border-radius: 999px; background: var(--st-paper); }
+.st-case__tech li { font: 500 0.75rem/1 var(--cr-mono); letter-spacing: 0.04em; padding: 8px 12px; border: 1px solid var(--cr-hair); }
 
 /* ---------------- case study: next ---------------- */
 .st-case__next { padding: clamp(96px, 11vw, 176px) var(--st-margin) 0; }
@@ -129,7 +178,7 @@
   font-family: var(--st-display);
   font-size: var(--st-t-display);
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   line-height: 0.9;
   transition: color 0.2s, transform 0.5s var(--st-ease);
 }
@@ -139,7 +188,7 @@
 
 /* ---------------- small pages: a heading over a section ---------------- */
 .st-page__head { padding: clamp(140px, 18vh, 200px) var(--st-margin) 0; display: grid; gap: 18px; }
-.studio .st-page__title { margin: 0; font-family: var(--st-display); font-size: var(--st-t-monument); font-weight: 700; letter-spacing: -0.06em; line-height: 0.88; }
+.studio .st-page__title { margin: 0; font-family: var(--st-display); font-size: var(--st-t-monument); font-weight: 700; letter-spacing: -0.025em; line-height: 0.88; }
 .st-page__lead { margin: 0; max-width: 46ch; }
 .st-page__head + .st-universe,
 .st-page__head + .st-about { padding-top: clamp(56px, 6vw, 96px); }
@@ -166,3 +215,8 @@
   .st-case__next-name { transition: none; }
   .st-case__next a:hover .st-case__next-name { transform: none; }
 }
+
+/* the case page opens in the dark room, so its nav is set light */
+.st-case .st-nav { color: var(--cr-bone); }
+.st-case .st-nav nav a::before, .st-case .st-nav nav a[aria-current='page'] { color: var(--cr-copper); }
+.st-case .st-mark { --mark-cut: var(--cr-ink); }

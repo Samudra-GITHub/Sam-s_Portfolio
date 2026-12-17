@@ -1,9 +1,10 @@
 import type { MouseEvent, ReactNode, Ref } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import '@fontsource-variable/sora';
-import '@fontsource-variable/inter';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+// The Casting Room type: Instrument Serif for display, Geist for text, Geist Mono for annotations and numbers
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 // Devanagari (Grama Sathi): unicode-range scoped, so it only downloads where Hindi text appears
 import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-devanagari/600.css';
@@ -38,16 +39,16 @@ export function StudioNav({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         Samudra Kar
       </Link>
       <nav aria-label="Main">
-        {LINKS.map((l) =>
+        {LINKS.map((l, i) =>
           home && l.to.startsWith('/#') ? (
-            <a key={l.id} href={`#${l.id}`} onClick={jump(l.id)}>{l.label}</a>
+            <a key={l.id} href={`#${l.id}`} onClick={jump(l.id)} data-n={String(i + 1).padStart(2, '0')}>{l.label}</a>
           ) : (
-            <Link key={l.id} to={l.to} aria-current={pathname === l.to ? 'page' : undefined}>{l.label}</Link>
+            <Link key={l.id} to={l.to} aria-current={pathname === l.to ? 'page' : undefined} data-n={String(i + 1).padStart(2, '0')}>{l.label}</Link>
           ),
         )}
         <button type="button" className="st-sound" aria-pressed={sound} onClick={() => setSound(!sound)} data-sound="none">
           <span className="st-sound__bars" aria-hidden="true"><i /><i /><i /></span>
-          Sound {sound ? 'on' : 'off'}
+          <span className="st-sound__word">Sound {sound ? 'on' : 'off'}</span>
         </button>
       </nav>
     </header>

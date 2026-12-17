@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { paged, type Project } from '../data/projects';
 import { real } from '../lib/content';
@@ -7,6 +7,8 @@ import { StudioPage } from './StudioShell';
 import { light, useStudioMotion } from './motion';
 import { SHOTS, type Shot } from './media';
 import { Contact } from './sections';
+import { Akasha, Rinti } from './showcases';
+import { Notes, type NoteSpec } from './Annotation';
 import { CASE_ZONES, useLeaves } from './useLeaves';
 import './project.css';
 
@@ -22,19 +24,8 @@ function Frame({ shot, tilt = 0, depth, className = '' }: { shot: Shot; tilt?: n
 /** the pictures, laid out by what exists: wide screens, small native screens, or training pairs */
 function Gallery({ p }: { p: Project }) {
   const shots = SHOTS[p.slug] ?? [];
-  if (p.slug === 'akasha-lens') {
-    return (
-      <div className="st-case__pairs">
-        {[0, 2, 4].map((i) => (
-          <div key={i} className="st-case__pair" data-r>
-            <Frame shot={shots[i]} />
-            <Frame shot={shots[i + 1]} />
-            <p className="st-meta">Pair {i / 2 + 1}: cloudy input, clear target</p>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  // AkashaLens brings its working comparison and in-browser cloud detector, not just pictures of it
+  if (p.slug === 'akasha-lens') return <Akasha />;
   if (!shots.length) {
     // no screenshots exist: the project's own line on its own colour, and nothing pretending to be its interface
     return (
@@ -67,12 +58,31 @@ function Gallery({ p }: { p: Project }) {
   );
 }
 
+/** the object's notes: what it is, what it is built with, when, and whether you can open it. Facts from src/data only */
+function notesFor(p: Project, live: boolean): NoteSpec[] {
+  return [
+    { label: p.category, x: 0, y: 14, to: 'left', reach: 44 },
+    { label: p.tech.slice(0, 3).join(' · '), x: 100, y: 24, to: 'right', reach: 44 },
+    { label: [p.year, p.role].filter(Boolean).join(' · '), x: 0, y: 78, to: 'left', reach: 36 },
+    { label: live ? 'Live' : 'Not deployed', x: 100, y: 86, to: 'right', reach: 32 },
+  ];
+}
+
+/** the object leans a little toward the pointer (--px, --py, read by project.css) */
+function lean(e: PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.currentTarget;
+  el.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+  el.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+}
+
 export default function StudioProject({ project: p }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
   useStudioMotion(root, p.slug);
   const leafCanvas = useLeaves(root, CASE_ZONES, p.slug);
   const next = paged[(paged.findIndex((q) => q.slug === p.slug) + 1) % paged.length];
   const live = real(p.live);
+  const shot = (SHOTS[p.slug] ?? [])[0];
   const facts: [string, string][] = [
     ['Year', p.year],
     ['Kind', p.category],
@@ -83,7 +93,9 @@ export default function StudioProject({ project: p }: { project: Project }) {
   return (
     <StudioPage className="st-case" rootRef={root}>
       <canvas ref={leafCanvas} className="st-leaves" aria-hidden="true" />
-      <section className="st-case__hero" style={{ '--case-accent': p.palette.accent } as CSSProperties}>
+      {/* the dark room: the project stands lit in the middle, its notes around it */}
+      <div className="cr-room" data-ground="ink">
+      <section className="st-case__hero cr-room__hero" style={{ '--case-accent': p.palette.accent } as CSSProperties} onPointerMove={lean}>
         <p className="st-meta st-case__crumb" data-fade>
           <Link to="/projects">Index</Link> <span aria-hidden="true">/</span> {p.category}
         </p>
@@ -91,6 +103,12 @@ export default function StudioProject({ project: p }: { project: Project }) {
           <span className="st-clip"><span data-line>{p.title}</span></span>
         </h1>
         {p.alias && <p className="st-meta" data-fade>Also known as {p.alias}</p>}
+        <div className="cr-room__object" data-fade>
+          <figure className="cr-room__slab" style={{ '--plate-bg': p.palette.bg, '--plate-fg': p.palette.fg } as CSSProperties}>
+            {shot ? <img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} decoding="async" fetchPriority="high" /> : <p>{p.tagline}</p>}
+          </figure>
+          <Notes tone="ink" className="is-on" notes={notesFor(p, Boolean(live))} label={`About ${p.title}`} />
+        </div>
         <div className="st-case__intro">
           <p className="st-case__tagline" data-fade>{p.tagline}</p>
           <dl className="st-case__facts" data-fade>
@@ -122,6 +140,8 @@ export default function StudioProject({ project: p }: { project: Project }) {
       <section className="st-case__media" aria-label={`Pictures of ${p.title}`} data-reveal style={{ '--plate-bg': p.palette.bg, '--plate-fg': p.palette.fg, '--plate-accent': p.palette.accent } as CSSProperties}>
         <Gallery p={p} />
       </section>
+      {/* Rinti's research mode and its measured token budget, as on the home page before */}
+      {p.slug === 'rinti-ai' && <Rinti />}
 
       <section className="st-case__body" data-reveal>
         <div className="st-case__col">
@@ -155,6 +175,7 @@ export default function StudioProject({ project: p }: { project: Project }) {
           <span className="st-case__next-line">{next.tagline}</span>
         </Link>
       </section>
+      </div>
 
       <Contact />
     </StudioPage>

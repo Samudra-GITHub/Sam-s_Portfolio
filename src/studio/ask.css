@@ -1,11 +1,6 @@
-/* Ask the studio (AskStudio.tsx): mounted outside .studio, so it carries the few tokens it needs */
+/* Ask the studio (AskStudio.tsx), in the Casting Room language: a bone label on the floor of the room, hairlines,
+   mono numbers in copper. Mounted outside .studio, so it uses the :root tokens from studio.css. */
 .st-ask {
-  --ivory: #f5f3ee;
-  --graphite: #17191d;
-  --ink-2: #50535b;
-  --violet: #8275ff;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
   position: fixed;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -16,102 +11,103 @@
   justify-items: center;
   gap: 10px;
   pointer-events: none;
-  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
-  color: var(--graphite);
+  font-family: var(--cr-sans);
+  color: var(--cr-ink);
 }
 .st-ask > * { pointer-events: auto; }
-.st-ask :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.st-ask :focus-visible { outline: 1.5px solid var(--cr-copper); outline-offset: 4px; }
 
-/* the pill */
+/* the pill: a small museum label with a live copper dot */
 .st-ask__pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 48px;
   padding: 0 22px 0 18px;
-  border: 0;
+  border: 1px solid var(--cr-ink);
   border-radius: 999px;
-  background: var(--graphite);
-  color: var(--ivory);
-  font: 500 0.9375rem/1 'Sora Variable', 'Sora', system-ui, sans-serif;
-  letter-spacing: -0.01em;
-  /* the hairline keeps it visible over any dark section */
-  box-shadow: 0 14px 34px -14px rgb(23 25 29 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  background: var(--cr-bone);
+  color: var(--cr-ink);
+  font: 500 0.75rem/1 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 16px 36px -20px rgb(13 14 16 / 0.45);
   cursor: pointer;
-  transition: transform 0.2s var(--ease), background-color 0.3s, color 0.3s;
+  transition: transform 0.2s var(--cr-ease), background-color 0.3s, color 0.3s, border-color 0.3s;
 }
-.st-ask__pill:hover { background: #24272d; }
+.st-ask__pill:hover { background: var(--cr-ink); color: var(--cr-bone); }
 .st-ask__pill:active { transform: scale(0.97); }
-.st-ask__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 4px rgb(130 117 255 / 0.22); }
-/* on a graphite ground the pill turns ivory */
-html[data-ground='ink'] .st-ask__pill { background: var(--ivory); color: var(--graphite); box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.7); }
-html[data-ground='ink'] .st-ask__pill:hover { background: #fff; }
+.st-ask__dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--cr-copper); }
+/* the dot breathes, like something still warm */
+.st-ask__dot::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--cr-copper); opacity: 0; animation: st-ask-warm 2.8s var(--cr-ease) infinite; }
+@keyframes st-ask-warm { 0% { opacity: 0.7; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.4); } }
+/* in a dark room the label turns to ink with a bone hairline */
+html[data-ground='ink'] .st-ask__pill { background: var(--cr-ink); color: var(--cr-bone); border-color: rgb(236 232 223 / 0.5); box-shadow: 0 16px 36px -20px rgb(0 0 0 / 0.8); }
+html[data-ground='ink'] .st-ask__pill:hover { background: var(--cr-bone); color: var(--cr-ink); }
 
 /* the one line an answer leaves behind */
 .st-ask__said {
   margin: 0;
   max-width: 100%;
   padding: 10px 16px;
-  border-radius: 14px;
-  background: rgb(245 243 238 / 0.92);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 10px 30px -16px rgb(23 25 29 / 0.45), inset 0 0 0 1px rgb(23 25 29 / 0.08);
+  border: 1px solid var(--cr-hair);
+  background: var(--cr-bone);
   font-size: 0.875rem;
   line-height: 1.4;
   text-align: center;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  transition: opacity 0.35s var(--cr-ease), transform 0.35s var(--cr-ease);
   pointer-events: none;
 }
-.st-ask__said:empty { padding: 0; box-shadow: none; }
+.st-ask__said:empty { padding: 0; border: 0; }
 .st-ask__said.is-on { opacity: 1; transform: none; }
 
-/* the panel */
+/* the panel: a label card on the wall, no glass */
 .st-ask__panel {
   width: 100%;
-  padding: 18px;
-  border-radius: 22px;
-  background: rgb(245 243 238 / 0.94);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: 0 30px 70px -30px rgb(23 25 29 / 0.55), inset 0 0 0 1px rgb(23 25 29 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  padding: 20px 20px 18px;
+  border: 1px solid var(--cr-ink);
+  background: var(--cr-bone);
+  box-shadow: 0 30px 70px -36px rgb(13 14 16 / 0.6);
   transform-origin: 50% 100%;
-  animation: st-ask-in 0.38s var(--ease);
+  animation: st-ask-in 0.38s var(--cr-ease);
 }
 .st-ask__panel[hidden] { display: none; }
-@keyframes st-ask-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-}
+@keyframes st-ask-in { from { opacity: 0; transform: translateY(10px); } }
 .st-ask__head {
-  margin: 0 4px 10px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 0.75rem;
-  color: var(--ink-2);
-}
-.st-ask__list { list-style: none; margin: 0; padding: 0; display: grid; }
-.st-ask__list button {
-  width: 100%;
-  min-height: 44px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: 10px;
+  margin: 0 0 8px;
+  font: 500 0.6875rem/1.4 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cr-ink-2);
+}
+/* the head's copper hairline, ending in a dot */
+.st-ask__head::after { content: ''; flex: 1; min-width: 24px; height: 1px; background: var(--cr-copper); }
+.st-ask__list { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: q; }
+.st-ask__list li { counter-increment: q; border-bottom: 1px solid var(--cr-hair); }
+.st-ask__list button {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 2px;
   border: 0;
-  border-radius: 12px;
   background: transparent;
-  color: var(--graphite);
-  font: 400 1.0625rem/1.3 'Sora Variable', 'Sora', system-ui, sans-serif;
-  letter-spacing: -0.015em;
+  color: var(--cr-ink);
+  font: 400 1.3125rem/1.15 var(--cr-serif);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s;
 }
-.st-ask__list button span { color: var(--violet); opacity: 0; transform: translateX(-6px); transition: opacity 0.2s, transform 0.3s var(--ease); }
+.st-ask__list button::before { content: counter(q, decimal-leading-zero); font: 500 0.6875rem/1 var(--cr-mono); color: var(--cr-copper-text); }
+.st-ask__list button span { font-family: var(--cr-mono); font-size: 0.875rem; color: var(--cr-copper-text); opacity: 0; transform: translateX(-6px); transition: opacity 0.2s, transform 0.3s var(--cr-ease); }
 .st-ask__list button:hover,
-.st-ask__list button:focus-visible { background: rgb(23 25 29 / 0.06); }
+.st-ask__list button:focus-visible { font-style: italic; }
 .st-ask__list button:hover span,
 .st-ask__list button:focus-visible span { opacity: 1; transform: none; }
 
@@ -119,38 +115,40 @@ html[data-ground='ink'] .st-ask__pill:hover { background: #fff; }
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgb(23 25 29 / 0.1);
+  margin-top: 16px;
 }
-.st-ask__label { grid-column: 1 / -1; padding: 0 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-2); }
+.st-ask__label { grid-column: 1 / -1; font: 500 0.6875rem/1.4 var(--cr-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ink-2); }
 .st-ask__form input {
   min-width: 0;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 2px;
   border: 0;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgb(23 25 29 / 0.14);
-  color: var(--graphite);
-  font: 400 1rem/1 'Inter Variable', 'Inter', system-ui, sans-serif;
+  border-bottom: 1px solid var(--cr-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cr-ink);
+  font: 400 1rem/1 var(--cr-sans);
 }
-.st-ask__form input::placeholder { color: #8a8d94; }
-.st-ask__form input:focus-visible { outline: 2px solid var(--violet); outline-offset: 0; }
+.st-ask__form input::placeholder { color: var(--cr-ink-2); }
+.st-ask__form input:focus-visible { outline: 0; border-bottom-color: var(--cr-copper); box-shadow: 0 1px 0 var(--cr-copper); }
 .st-ask__form button {
   min-height: 44px;
   padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--graphite);
-  color: var(--ivory);
-  font: 500 0.9375rem/1 'Sora Variable', 'Sora', system-ui, sans-serif;
+  border: 1px solid var(--cr-ink);
+  border-radius: 999px;
+  background: var(--cr-ink);
+  color: var(--cr-bone);
+  font: 500 0.75rem/1 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
-.st-ask__form button:hover { background: var(--violet); }
+.st-ask__form button:hover { background: var(--cr-copper-text); border-color: var(--cr-copper-text); }
 
 @media (prefers-reduced-motion: reduce) {
   .st-ask__panel { animation: st-ask-fade 0.2s linear; }
   .st-ask__said { transform: none; }
+  .st-ask__dot::after { animation: none; }
   @keyframes st-ask-fade { from { opacity: 0; } }
 }

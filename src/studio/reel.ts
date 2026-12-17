@@ -17,15 +17,15 @@ export function useReel(root: RefObject<HTMLElement | null>) {
     if (matches(MQ.compact)) return phoneReel(el);
     const scrub = (trigger: Element | string, start: string, end: string) => ({ trigger, start, end, scrub: M.scrub });
     const ctx = gsap.context(() => {
-      // 1. hero, zoom-through: the two halves of the name part around the band and rush past the camera
-      const halves = gsap.utils.toArray<HTMLElement>('.st-name__row > .st-clip');
-      if (halves.length >= 2) {
+      // 1. hero, shear: the sentence's two lines slide apart as the chrome lifts away into its corner
+      const lines = gsap.utils.toArray<HTMLElement>('.cr-hero__title > .st-clip');
+      if (lines.length >= 2) {
         gsap
-          .timeline({ defaults: { ease: M.ease.scrub }, scrollTrigger: scrub('.st-hero', 'top top', 'bottom 20%') })
-          .to(halves[0], { xPercent: -60, scale: 2, opacity: 0, transformOrigin: '100% 60%' }, 0)
-          .to(halves[halves.length - 1], { xPercent: 60, scale: 2, opacity: 0, transformOrigin: '0% 60%' }, 0)
-          .to('.st-role', { yPercent: 70, scale: 1.2, opacity: 0 }, 0)
-          .to('.st-hero__foot', { y: -50, opacity: 0 }, 0.08);
+          .timeline({ defaults: { ease: M.ease.scrub }, scrollTrigger: scrub('.cr-hero', 'top top', 'bottom 20%') })
+          .to(lines[0], { xPercent: -14, opacity: 0.15 }, 0)
+          .to(lines[1], { xPercent: 10, opacity: 0.15 }, 0)
+          .to('.cr-hero__who', { y: -30, opacity: 0 }, 0)
+          .to('.cr-hero__foot', { y: -50, opacity: 0 }, 0.08);
       }
 
       // 2. AkashaLens, scan wipe: the comparison is uncovered by a scanline, like the detector's sweep

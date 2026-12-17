@@ -1,0 +1,102 @@
+/* Hairline annotations (Annotation.tsx). Laid over an object; the dot sits on it, the label sits off it. */
+.cr-notes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  z-index: 3;
+}
+.cr-note {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  /* the dot */
+  --dot: 5px;
+}
+.cr-note::before {
+  content: '';
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  border-radius: 50%;
+  background: var(--cr-copper);
+  box-shadow: 0 0 0 3px rgb(196 98 45 / 0.18);
+  align-self: flex-start;
+}
+.cr-note__line {
+  flex: none;
+  width: var(--reach);
+  height: 1px;
+  background: var(--cr-copper);
+  transform-origin: 0 50%;
+}
+.cr-note__label {
+  flex: none;
+  width: max-content;
+  max-width: 24ch;
+  padding: 3px 7px;
+  font-family: var(--cr-mono);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--cr-ink);
+  background: var(--cr-bone);
+}
+.cr-note__n { color: var(--cr-copper-text); }
+.cr-notes--ink .cr-note__label { color: var(--cr-bone); background: var(--cr-ink); }
+.cr-notes--ink .cr-note__n { color: var(--cr-copper); }
+
+/* directions: the line always starts at the dot */
+.cr-note[data-to='right'] .cr-note__line { margin-top: -0.5px; align-self: flex-start; }
+.cr-note[data-to='right'] .cr-note__label { align-self: flex-start; transform: translateY(-50%); }
+.cr-note[data-to='left'] { flex-direction: row-reverse; transform: translateX(-100%); }
+.cr-note[data-to='left']::before { margin: calc(var(--dot) / -2) calc(var(--dot) / -2) 0 0; }
+.cr-note[data-to='left'] .cr-note__line { align-self: flex-start; margin-top: -0.5px; transform-origin: 100% 50%; }
+.cr-note[data-to='left'] .cr-note__label { align-self: flex-start; transform: translateY(-50%); }
+.cr-note[data-to='up'],
+.cr-note[data-to='down'] { flex-direction: column; align-items: flex-start; }
+.cr-note[data-to='up'] { flex-direction: column-reverse; transform: translateY(-100%); }
+.cr-note[data-to='up']::before, .cr-note[data-to='down']::before { align-self: flex-start; }
+.cr-note[data-to='up'] .cr-note__line,
+.cr-note[data-to='down'] .cr-note__line { width: 1px; height: var(--reach); margin-left: -0.5px; transform-origin: 50% 0; }
+.cr-note[data-to='up'] .cr-note__line { transform-origin: 50% 100%; }
+.cr-note[data-to='up'] .cr-note__label,
+.cr-note[data-to='down'] .cr-note__label { transform: translateX(-12px); }
+
+/* hidden until the object is looked at: the line draws out of the dot, then the label arrives */
+.cr-note::before { transition: transform 0.3s var(--cr-ease); transform: scale(0); }
+.cr-note__line { transition: transform 0.5s var(--cr-ease) calc(var(--i) * 60ms + 80ms); transform: scaleX(0); }
+.cr-note[data-to='up'] .cr-note__line, .cr-note[data-to='down'] .cr-note__line { transform: scaleY(0); }
+.cr-note__label { opacity: 0; transition: opacity 0.3s ease calc(var(--i) * 60ms + 320ms); }
+
+.cr-annotated:hover .cr-note::before,
+.cr-annotated:focus-within .cr-note::before,
+.cr-notes.is-on .cr-note::before { transform: scale(1); }
+.cr-annotated:hover .cr-note__line,
+.cr-annotated:focus-within .cr-note__line,
+.cr-notes.is-on .cr-note__line { transform: none; }
+.cr-annotated:hover .cr-note__label,
+.cr-annotated:focus-within .cr-note__label,
+.cr-notes.is-on .cr-note__label { opacity: 1; }
+
+/* touch screens have no hover: the notes are always there, a little shorter */
+@media (hover: none) {
+  .cr-note::before, .cr-note__line { transform: none !important; }
+  .cr-note__label { opacity: 1; }
+  .cr-note { --reach: 22px !important; }
+}
+/* reduced motion: fades only */
+@media (prefers-reduced-motion: reduce) {
+  .cr-note::before, .cr-note__line { transition: opacity 0.3s ease; transform: none !important; opacity: 0; }
+  .cr-annotated:hover .cr-note::before, .cr-annotated:hover .cr-note__line,
+  .cr-annotated:focus-within .cr-note::before, .cr-annotated:focus-within .cr-note__line,
+  .cr-notes.is-on .cr-note::before, .cr-notes.is-on .cr-note__line { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: none) {
+  .cr-note::before, .cr-note__line { opacity: 1; }
+}

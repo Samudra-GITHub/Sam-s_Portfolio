@@ -12,7 +12,7 @@ import NotFound from './pages/NotFound';
 import SculptureStage from './studio/SculptureStage';
 import AskStudio from './studio/AskStudio';
 import StudioCursor from './studio/StudioCursor';
-import StudioLoader from './studio/StudioLoader';
+import Pour from './studio/Pour';
 
 // The case-study page is a separate chunk: the home page never pays for it.
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
@@ -41,7 +41,7 @@ export default function App() {
         <SculptureStage />
         <AskStudio />
         <StudioCursor />
-        <StudioLoader />
+        <Pour />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

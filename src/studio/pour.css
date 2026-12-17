@@ -1,0 +1,141 @@
+/* The pour (Pour.tsx): bone room, ink pool, chrome flood. Mounted outside .studio, so it uses the :root tokens. */
+.cr-pour {
+  --fill: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--cr-bone);
+  color: var(--cr-ink);
+  font-family: var(--cr-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.cr-pour.is-settling { background: transparent; }
+.cr-pour.is-settling > :not(.cr-pour__flood) { opacity: 0; transition: opacity 0.25s; }
+.cr-pour :focus-visible { outline: 1.5px solid var(--cr-copper); outline-offset: 6px; }
+
+.cr-pour__who {
+  position: absolute;
+  top: clamp(20px, 3vh, 32px);
+  left: var(--cr-margin, clamp(20px, 2.4vw, 40px));
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  font: 400 1.5rem/1 var(--cr-serif);
+}
+.cr-pour__who span { align-self: center; font: 500 0.75rem/1 var(--cr-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cr-ink-2); }
+
+/* the whole room is the hold target; the visible parts sit around the pool */
+.cr-pour__hold {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cr-pour__pool {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(128px, 24vw);
+  aspect-ratio: 1 / 0.3;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--cr-ink);
+  box-shadow: 0 1px 0 rgb(13 14 16 / 0.2), 0 18px 30px -14px rgb(13 14 16 / 0.45);
+  transform: scale(calc(1 + var(--fill) * 0.4));
+}
+/* the pool breathes while it waits, the only motion in the still room */
+.cr-pour__pool::after {
+  content: '';
+  position: absolute;
+  inset: -10px -16px;
+  border-radius: 50%;
+  border: 1px solid var(--cr-copper);
+  opacity: 0;
+  animation: cr-pool 3.2s var(--cr-ease) infinite;
+}
+@keyframes cr-pool { 0% { opacity: 0.6; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.35); } }
+
+.cr-pour__title {
+  position: absolute;
+  left: 50%;
+  bottom: calc(44% + 64px);
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 400 clamp(3rem, 7vw, 6.5rem)/1 var(--cr-serif);
+  letter-spacing: -0.02em;
+}
+.cr-pour__title::first-letter { font-style: italic; }
+.cr-pour__hint {
+  position: absolute;
+  left: 50%;
+  top: calc(56% + 44px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font: 500 0.6875rem/1.4 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cr-ink-2);
+}
+.cr-pour__n { color: var(--cr-copper-text); }
+/* the hairline fills with the pour */
+.cr-pour__bar { width: 160px; height: 1px; background: var(--cr-hair); background-image: linear-gradient(var(--cr-copper), var(--cr-copper)); background-repeat: no-repeat; background-size: calc(var(--fill) * 100%) 100%; }
+
+/* the chrome: cool greys with a hot copper seam, drawn as a clipped plane (no WebGL needed) */
+.cr-pour__flood {
+  --sheen: 0%;
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  transform: scale(0);
+  will-change: transform, opacity;
+  pointer-events: none;
+  /* a hot copper seam where the chrome meets the room */
+  box-shadow: inset 0 0 0 0.35vmax rgb(196 98 45 / 0.55);
+  /* a sky above, a hard dark horizon, the floor below: the way chrome reflects a room */
+  background:
+    radial-gradient(38% 24% at calc(30% + var(--sheen)) 26%, #fff 0%, rgb(255 255 255 / 0) 70%),
+    radial-gradient(30% 18% at calc(70% - var(--sheen)) 80%, rgb(196 98 45 / 0.6), transparent 72%),
+    linear-gradient(172deg, #fbfbfa 0%, #c9ccd1 14%, #6f737a 30%, #1d2025 41%, #eceef0 43.5%, #a2a6ad 58%, #2b2e33 72%, #cfd2d6 86%, #5f636a 100%);
+}
+
+.cr-pour__skip {
+  position: absolute;
+  right: var(--cr-margin, clamp(20px, 2.4vw, 40px));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--cr-ink);
+  border-radius: 999px;
+  background: var(--cr-bone);
+  color: var(--cr-ink);
+  font: 500 0.75rem/1 var(--cr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.cr-pour__skip:hover { background: var(--cr-ink); color: var(--cr-bone); }
+
+/* while the pour runs, the sculpture waits under the flood instead of showing through the bone */
+html.is-pouring .st-canvas, html.is-pouring .st-still { opacity: 0; }
+html.is-pouring .st-ask { visibility: hidden; }
+html:not(.is-pouring) .st-canvas { transition: opacity 0.6s var(--cr-ease); }

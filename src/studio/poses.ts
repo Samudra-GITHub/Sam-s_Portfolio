@@ -37,7 +37,8 @@ export function poseFor(pathname: string, compact: boolean): Pose {
   const work = pathname.match(/^\/work\/([^/]+)\/?$/);
   if (work) {
     const p = getProject(work[1]);
-    if (p) return { place: corner(0.15), look: { tint: p.palette.accent, tangle: 0, calm: 0.3 } };
+    // smaller in the dark room: the project's own object holds the middle
+    if (p) return { place: corner(0.1, 0.2), look: { tint: p.palette.accent, tangle: 0, calm: 0.3 } };
   }
   // anything else is the 404: the band knotted beside the empty page (the knot spreads wider than the loop)
   return { place: compact ? { cx: 0.5, cy: 0.2, h: 0.1, turn: 0.2, back: true } : { cx: 0.74, cy: 0.5, h: 0.2, turn: 0.2, back: true }, look: { tint: null, tangle: 1, calm: 0.5 } };

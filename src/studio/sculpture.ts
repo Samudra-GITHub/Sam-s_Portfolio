@@ -65,10 +65,10 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
   scene.add(room);
   box(30, 30, '#efe9dd', 1.0, [0, -8.9, 0], [0, 0, 0]);
   box(14, 4, '#ffffff', 3.2, [0, 8.5, 0], [0, 0, 0]); // the key softbox overhead
-  box(6, 10, '#8275ff', 2.4, [-11, 1, 3]); // violet from the left
-  box(6, 10, '#536bfa', 2.0, [11, 0, -4]); // cobalt from the right
+  box(6, 10, '#c4622d', 2.2, [-11, 1, 3]); // molten copper from the left: the one warm light
+  box(6, 10, '#d8dce4', 1.3, [11, 0, -4]); // a cool grey fill from the right, so the chrome stays chrome
   box(10, 3, '#ffffff', 1.6, [0, 2, 12]); // a strip behind the viewer: the bright rim along the front edge
-  box(4, 8, '#17191d', 1.0, [0, -2, -12]); // a dark flag: one deep reflection for contrast
+  box(4, 8, '#0d0e10', 1.0, [0, -2, -12]); // a dark flag: one deep reflection for contrast
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromScene(scene, 0.035).texture;
   pm.dispose();

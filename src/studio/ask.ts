@@ -36,7 +36,7 @@ const TOPICS: Topic[] = [
   {
     ask: 'Show me something interactive',
     words: ['interactive', 'demo', 'play', 'try', 'hands', 'interact', 'cool'],
-    answer: () => ({ line: `${title('akasha-lens')}: slide between a cloudy satellite image and the clear one, and run its cloud detector in your browser.`, to: '/#akasha' }),
+    answer: () => ({ line: `${title('akasha-lens')}: slide between a cloudy satellite image and the clear one, and run its cloud detector in your browser.`, to: '/work/akasha-lens' }),
   },
   {
     ask: 'What’s your strongest project?',
