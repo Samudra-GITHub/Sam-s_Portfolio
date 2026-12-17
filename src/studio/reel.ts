@@ -51,7 +51,7 @@ export function useReel(root: RefObject<HTMLElement | null>) {
       // 5. About montage: pictures drift at their own depths; the words slide against them
       const montage = el.querySelector('.st-montage');
       if (montage) {
-        gsap.utils.toArray<HTMLElement>('[data-depth]').forEach((n) => {
+        gsap.utils.toArray<HTMLElement>(montage.querySelectorAll('[data-depth]')).forEach((n) => {
           const d = Number(n.dataset.depth) || 1;
           gsap.fromTo(n, { yPercent: d * 30 }, { yPercent: -d * 30, ease: M.ease.scrub, scrollTrigger: scrub(montage, 'top bottom', 'bottom top') });
         });

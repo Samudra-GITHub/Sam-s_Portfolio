@@ -1,9 +1,52 @@
 /* Spatial Creative Studio — see docs/DESIGN_SYSTEM.md. Scoped to .studio while the rest of the site migrates. */
 
-html:has(.studio),
-html:has(.studio) body {
+/* only the root carries the ground: a body background would paint over the sculpture's z-index -1 layer */
+html:has(.studio) {
   background: #f5f3ee;
   color-scheme: light;
+  transition: background-color 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* the project on screen sets the ground (useGround in motion.ts) */
+html[data-ground='ink']:has(.studio) { background: #17191d; }
+html:has(.studio) body { background: transparent; }
+
+/* a route arrives: a short fade and a little camera travel while the sculpture moves to its pose.
+   backwards fill only, so no transform stays on the page afterwards (fixed children would lose the viewport) */
+.st-route { animation: st-route-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes st-route-in { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.988); } }
+
+/* the cursor (StudioCursor.tsx): a point and a trailing ring, inverted against whatever is under them */
+html.has-st-cursor, html.has-st-cursor * { cursor: none; }
+html.has-st-cursor :is(input, textarea, select, [contenteditable='true']) { cursor: text; }
+.st-cursor { position: fixed; top: 0; left: 0; z-index: 100; pointer-events: none; border-radius: 50%; mix-blend-mode: difference; opacity: 0; transition: opacity 0.25s; }
+.st-cursor[data-on='true'] { opacity: 1; }
+.st-cursor--dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; }
+.st-cursor--ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: inset 0 0 0 1.5px #fff; }
+.st-cursor--ring::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #fff; transform: scale(0); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.st-cursor--ring[data-kind='press']::after { transform: scale(1); }
+.st-cursor--ring[data-kind='press'] { box-shadow: none; }
+.st-cursor--dot[data-kind='press'] { opacity: 0; }
+.st-cursor--ring[data-down='true']::after { transform: scale(0.7); }
+.st-cursor[data-kind='text'] { opacity: 0; }
+
+/* the first visit's loader (StudioLoader.tsx) */
+.st-loader { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 18px; background: #f5f3ee; color: #17191d; transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.st-loader.is-leaving { opacity: 0; transform: translateY(-3vh); pointer-events: none; }
+.st-loader__mark { --mark-cut: #f5f3ee; color: #17191d; animation: st-mark-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.st-loader__mark .monogram-ring { fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0.55; }
+.st-loader__mark .monogram-disc { fill: currentColor; }
+.st-loader__mark .monogram-type { fill: var(--mark-cut); font-family: 'Sora Variable', 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+.st-loader__mark .monogram-body { fill: #8275ff; transform-origin: 0 0; animation: st-orbit 1.4s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.st-loader__name { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.04em; color: #50535b; }
+.st-loader__line { width: 120px; height: 1px; background: #17191d; transform-origin: 0 50%; animation: st-line 1.3s cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes st-mark-in { from { opacity: 0; transform: scale(0.85) rotate(-30deg); } }
+@keyframes st-orbit { from { transform: rotate(-200deg); } }
+@keyframes st-line { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-route { animation-name: st-route-fade; animation-duration: 0.4s; }
+  @keyframes st-route-fade { from { opacity: 0; } }
+  .st-sound[aria-pressed='true'] .st-sound__bars i { animation: none; height: 8px; }
 }
 
 .studio {
@@ -17,8 +60,8 @@ html:has(.studio) body {
   --st-cobalt-ink: #3149d6;
   --st-chrome: #c9ccd3;
 
-  --st-display: 'Sora Variable', 'Sora', system-ui, sans-serif;
-  --st-text: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --st-display: 'Sora Variable', 'Sora', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --st-text: 'Inter Variable', 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
   --st-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --st-t-monument: clamp(4.25rem, 9.4vw, 10.5rem);
@@ -34,7 +77,8 @@ html:has(.studio) body {
   --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   position: relative;
-  background: var(--st-ivory);
+  /* the ground is the root's ivory, so the sculpture can stand behind the page (SculptureStage, z-index -1) */
+  background: transparent;
   color: var(--st-graphite);
   font-family: var(--st-text);
   font-size: var(--st-t-body);
@@ -65,6 +109,20 @@ html:has(.studio) body {
   z-index: 2;
   pointer-events: none;
 }
+/* without WebGL: a chrome pill of the band's proportions, placed by SculptureStage where the band would be */
+.st-still {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #f4f5f8 0%, #c9ccd3 38%, #8d929c 62%, #e4e6ec 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 18px 40px -24px rgb(23 25 29 / 0.5);
+  pointer-events: none;
+  display: none;
+}
+.st-still.is-on { display: block; }
 
 /* ---------------- shared type ---------------- */
 .st-meta { font-family: var(--st-mono); font-size: var(--st-t-meta); line-height: 1.6; color: var(--st-ink-2); letter-spacing: 0; margin: 0; }
@@ -112,11 +170,30 @@ html:has(.studio) body {
   z-index: 5;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding: 24px var(--st-margin);
+  align-items: center;
+  padding: 20px var(--st-margin);
   font-size: 0.9375rem;
 }
-.st-wordmark { font-family: var(--st-display); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
+.st-wordmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--st-display); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
+/* the SK monogram: a ring, a disc, the letters cut out of it, and one violet body in orbit */
+.st-mark { --mark-cut: var(--st-ivory); flex: none; transition: transform 0.6s var(--st-ease); }
+.st-wordmark:hover .st-mark { transform: rotate(-24deg); }
+.st-mark .monogram-ring { fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0.55; }
+.st-mark .monogram-disc { fill: currentColor; }
+.st-mark .monogram-type { fill: var(--mark-cut); font-family: var(--st-display); font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+.st-mark .monogram-body { fill: var(--st-violet); }
+.st-nav--dark .st-mark, html[data-ground='ink'] .st-mark { --mark-cut: var(--st-graphite); }
+.st-nav nav { align-items: center; }
+.st-nav a[aria-current='page'] { background-size: 100% 1px; }
+/* sound: off until asked for */
+.st-sound { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -14px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-family: var(--st-mono); font-size: var(--st-t-meta); opacity: 0.75; cursor: pointer; }
+.st-sound:hover, .st-sound[aria-pressed='true'] { opacity: 1; }
+.st-sound__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+.st-sound__bars i { width: 2px; height: 3px; background: currentColor; border-radius: 1px; transition: height 0.3s var(--st-ease); }
+.st-sound[aria-pressed='true'] .st-sound__bars i { animation: st-bars 0.9s ease-in-out infinite alternate; }
+.st-sound[aria-pressed='true'] .st-sound__bars i:nth-child(2) { animation-delay: -0.3s; }
+.st-sound[aria-pressed='true'] .st-sound__bars i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes st-bars { from { height: 3px; } to { height: 10px; } }
 .st-nav nav { display: flex; gap: clamp(20px, 3vw, 48px); }
 
 /* ---------------- hero ---------------- */
@@ -125,7 +202,8 @@ html:has(.studio) body {
   min-height: 100svh;
   display: grid;
   grid-template-rows: 1fr auto;
-  padding: 0 var(--st-margin) 32px;
+  /* the foot clears the Ask pill */
+  padding: 0 var(--st-margin) 96px;
 }
 .st-name {
   align-self: center;
@@ -139,8 +217,6 @@ html:has(.studio) body {
   padding-top: 8vh;
 }
 .st-name__row { display: flex; align-items: center; justify-content: space-between; gap: 0.06em; }
-.st-slot { flex: 0 0 auto; width: 2.1em; height: 0.74em; display: block; }
-.st-slot--still { border-radius: 999px; background: var(--st-chrome); }
 .st-role {
   display: block;
   margin: 0.85em 0 0;
@@ -169,8 +245,7 @@ html:has(.studio) body {
   padding: var(--st-section) var(--st-margin);
   align-items: center;
 }
-.st-intro__slot { grid-column: 1 / 6; aspect-ratio: 5 / 4; }
-.st-intro__text { grid-column: 7 / 13; display: grid; gap: 40px; }
+.st-intro__text { grid-column: 5 / 13; display: grid; gap: 40px; }
 .st-statement { margin: 0; font-family: var(--st-display); font-weight: 300; font-size: clamp(1.5rem, 2.2vw, 2.125rem); line-height: 1.25; letter-spacing: -0.02em; text-indent: 3em; }
 .st-notes { display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; margin: 0; }
 .st-notes dt { font-family: var(--st-mono); font-size: var(--st-t-meta); color: var(--st-ink-2); padding-top: 2px; }
@@ -189,6 +264,11 @@ html:has(.studio) body {
 
 .st-show { position: relative; padding: clamp(80px, 9vw, 150px) var(--st-margin); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--st-gutter); }
 .st-show + .st-show { margin-top: 0; }
+/* the ground itself is the root's (useGround); a project only sets its ink */
+.st-show[data-ground='ink'] { color: #eef0ec; }
+.st-show[data-ground='ink'] .st-meta { color: #a5aab0; }
+[data-stack] { transform-style: preserve-3d; }
+[data-stack] .st-screen { backface-visibility: hidden; }
 .st-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 54ch; }
 .st-facts li { padding-left: 22px; position: relative; }
 .st-facts li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 10px; height: 2px; background: currentColor; opacity: 0.6; }
@@ -222,12 +302,8 @@ html:has(.studio) body {
   pointer-events: none;
 }
 .st-screen:hover::after { opacity: 1; }
-.st-show [class*='__stage'] { perspective: 1600px; }
 
 /* Tarang: a dark room, its screens stacked like records leaning on a shelf */
-.st-tarang { background: var(--st-graphite); color: #eef0ec; --tint: #2fd4b4; }
-.st-tarang .st-meta { color: #a5aab0; }
-.st-tarang .st-show__name { color: var(--tint); }
 .st-tarang__text { grid-column: 1 / 5; display: grid; gap: 22px; align-content: center; }
 .st-tarang__stage { grid-column: 5 / 13; position: relative; min-height: 46vw; }
 .st-tarang__home { position: absolute; top: 0; right: 0; width: 82%; z-index: 1; }
@@ -237,8 +313,7 @@ html:has(.studio) body {
 .st-noir .st-show__name { font-size: clamp(3rem, 5.2vw, 5.75rem); }
 
 /* Krama: midnight showroom; the name stands behind the product like a billboard */
-.st-krama { background: #0c1029; color: #eef0fb; overflow: hidden; }
-.st-krama .st-meta { color: #a8afd6; }
+.st-krama { overflow: clip; }
 .st-krama__word {
   grid-column: 1 / -1;
   margin: 0;
@@ -248,22 +323,21 @@ html:has(.studio) body {
   letter-spacing: -0.07em;
   line-height: 0.78;
   text-transform: uppercase;
-  color: #8fa0ff;
+  color: var(--st-violet);
   text-align: center;
 }
 .st-krama__stage { grid-column: 1 / -1; position: relative; height: 40vw; margin-top: -11vw; }
-.st-krama__product { position: absolute; left: 50%; top: 0; width: 52%; transform: translateX(-50%); z-index: 2; }
+.st-krama__product { position: absolute; left: 24%; top: 0; width: 52%; z-index: 2; }
 .st-krama__home { position: absolute; left: 0; top: 18%; width: 30%; z-index: 1; }
 .st-krama__shop { position: absolute; right: 0; top: 24%; width: 30%; z-index: 1; }
 .st-krama__text { grid-column: 4 / 10; display: grid; gap: 18px; text-align: left; margin-top: clamp(32px, 3vw, 56px); }
 
 /* Noir Café: espresso and cream */
-.st-noir { background: #f1ebe0; align-items: center; }
+.st-noir { align-items: center; }
 .st-noir__stage { grid-column: 1 / 8; position: relative; min-height: 38vw; }
 .st-noir__menu { position: absolute; left: 0; top: 0; width: 80%; }
 .st-noir__shop { position: absolute; right: 0; bottom: 0; width: 52%; }
 .st-noir__text { grid-column: 9 / 13; display: grid; gap: 20px; }
-.st-noir .st-show__name { color: #2a1d15; }
 
 /* the rest: the names as an index */
 .st-index { padding: var(--st-section) var(--st-margin) 0; display: grid; gap: 40px; justify-items: start; }
@@ -275,17 +349,16 @@ html:has(.studio) body {
 
 /* ---------------- phones ---------------- */
 @media (max-width: 899px) {
-  .st-nav nav a:not(:last-child) { display: none; }
+  .st-nav nav a:not(:nth-last-child(2)) { display: none; }
+  .st-nav nav { gap: 20px; }
   .st-name { font-size: 16.5vw; padding-top: 12vh; }
   .st-name__row { flex-wrap: wrap; justify-content: flex-start; row-gap: 0.12em; }
-  .st-slot { order: 3; width: 100%; height: 2.6em; margin-top: 0; margin-bottom: 0.35em; }
   .st-name__row > .st-clip:last-child { order: 2; margin-left: auto; }
   .st-role { margin: 0.35em 0 0; font-size: 1.75rem; text-align: left; }
   .st-hero__foot { grid-template-columns: 1fr; gap: 20px; }
   .st-hero__foot > * { grid-column: 1 / -1 !important; justify-self: start !important; }
   .st-intro, .st-show { grid-template-columns: 1fr; }
   .st-intro > *, .st-show > * { grid-column: 1 / -1 !important; }
-  .st-intro__slot { aspect-ratio: 4 / 3; }
   .st-work__head { flex-direction: column; align-items: start; }
   .st-tarang__stage, .st-noir__stage { min-height: 88vw; margin-top: 32px; }
   .st-tarang__home { width: 92%; }

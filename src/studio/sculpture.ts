@@ -6,9 +6,8 @@ import * as THREE from 'three';
  * v around its elliptical cross-section, so swell and pointer ripples bend the true surface and its
  * normals, and the reflections move like liquid metal.
  *
- * It renders into one fixed, transparent canvas and is placed over DOM "slots" ([data-sculpt]): it sits in
- * the word space of the name, and the scroll carries it to the introduction. The loop runs only while a
- * slot is on screen and the tab is visible.
+ * It renders into the site's one fixed, transparent canvas (SculptureStage). Each route gives it a pose: a
+ * place, a size and a look (a project's tint, a calmer swell, the knot of the 404). The look eases over ~0.9 s.
  */
 
 export interface SculptureOptions {
@@ -16,14 +15,25 @@ export interface SculptureOptions {
   compact: boolean;
 }
 
+/** how the band looks in a pose */
+export interface Look {
+  /** a project's accent, mixed into the chrome; null for plain chrome */
+  tint: string | null;
+  /** 0 = its loop, 1 = knotted */
+  tangle: number;
+  /** 0 = lively, 1 = slow and quiet */
+  calm: number;
+}
+
 const SURFACE = /* glsl */ `
-uniform float uTime; uniform vec3 uPoke; uniform float uPokeAmt; uniform float uSwell;
+uniform float uTime; uniform vec3 uPoke; uniform float uPokeAmt; uniform float uSwell; uniform float uTangle;
 const float TAU = 6.28318530718;
 vec3 band(float u, float v){
   float th = u * TAU, ph = v * TAU;
   // the spine: a circle that rises and dips twice and breathes in and out three times
-  float R = 1.0 + 0.07 * sin(3.0 * th + uTime * 0.35);
-  vec3 C = vec3(cos(th) * R, 0.2 * sin(2.0 * th), sin(th) * R);
+  float R = 1.0 + 0.07 * sin(3.0 * th + uTime * 0.35) + uTangle * 0.3 * sin(5.0 * th + uTime * 0.2);
+  // tangled (the 404): the spine folds back over itself
+  vec3 C = vec3(cos(th) * R, 0.2 * sin(2.0 * th) + uTangle * 0.55 * sin(3.0 * th + 0.6), sin(th) * R + uTangle * 0.35 * cos(4.0 * th));
   // the cross-section: a flat ellipse, turned three half-turns over the loop; a swell runs around it
   float swell = sin(5.0 * th - uTime * 0.9) * 0.5 + 0.5;
   float a = 0.36 + 0.07 * swell * uSwell;
@@ -33,7 +43,7 @@ vec3 band(float u, float v){
   float near = exp(-d * d * 6.0) * uPokeAmt;
   a += near * 0.05 * sin(14.0 * d - uTime * 5.0);
   b += near * 0.035;
-  float al = 1.5 * th + 0.35 * sin(th + uTime * 0.25);
+  float al = 1.5 * th + 0.35 * sin(th + uTime * 0.25) + uTangle * 2.2 * sin(2.0 * th);
   vec3 N0 = vec3(cos(th), 0.0, sin(th)), B0 = vec3(0.0, 1.0, 0.0);
   vec3 Nr = cos(al) * N0 + sin(al) * B0, Br = -sin(al) * N0 + cos(al) * B0;
   return C + Nr * cos(ph) * a + Br * sin(ph) * b;
@@ -77,7 +87,7 @@ export function createSculpture(canvas: HTMLCanvasElement, opts: SculptureOption
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const dprCap = opts.compact ? 1.5 : 2;
+  const dprCap = 1.5;
 
   const scene = new THREE.Scene();
   scene.environment = studioEnvironment(renderer);
@@ -89,8 +99,9 @@ export function createSculpture(canvas: HTMLCanvasElement, opts: SculptureOption
     uPoke: { value: new THREE.Vector3() },
     uPokeAmt: { value: 0 },
     uSwell: { value: 1 },
+    uTangle: { value: 0 },
   };
-  const geo = new THREE.PlaneGeometry(1, 1, opts.compact ? 260 : 420, opts.compact ? 28 : 40);
+  const geo = new THREE.PlaneGeometry(1, 1, opts.compact ? 200 : 420, opts.compact ? 24 : 40);
   geo.translate(0.5, 0.5, 0); // uv = position.xy in [0,1]
   const mat = new THREE.MeshPhysicalMaterial({
     color: '#eceef3',
@@ -131,7 +142,10 @@ export function createSculpture(canvas: HTMLCanvasElement, opts: SculptureOption
   let visible = true;
   let last = performance.now();
   const start = last;
-  let tiltX = 0, tiltY = 0, poke = 0;
+  let tiltX = 0, tiltY = 0, poke = 0, spin = 0.6;
+  const BASE = new THREE.Color('#eceef3');
+  const look = { tint: BASE.clone(), tintAmt: 0, tangle: 0, calm: 0 };
+  const want = { tint: BASE.clone(), tintAmt: 0, tangle: 0, calm: 0 };
   const box = { cx: 0, cy: 0, h: 1 };
 
   const resize = () => {
@@ -181,9 +195,19 @@ export function createSculpture(canvas: HTMLCanvasElement, opts: SculptureOption
     tiltY += (pointer.x * 0.45 - tiltY) * k;
     poke += ((opts.reduced ? 0 : pointer.inside) - poke) * (1 - Math.exp(-dt * 3));
     uniforms.uPokeAmt.value = poke;
+    // the look eases toward the pose's (settled in ~0.9 s); reduced motion takes it at once
+    const kl = opts.reduced ? 1 : 1 - Math.exp(-dt * 5);
+    look.tint.lerp(want.tint, kl);
+    look.tintAmt += (want.tintAmt - look.tintAmt) * kl;
+    look.tangle += (want.tangle - look.tangle) * kl;
+    look.calm += (want.calm - look.calm) * kl;
+    mat.color.copy(BASE).lerp(look.tint, look.tintAmt);
+    uniforms.uTangle.value = look.tangle;
+    uniforms.uSwell.value = 1 - look.calm * 0.7;
+    if (!opts.reduced) spin += dt * 0.12 * (1 - look.calm * 0.65);
     const journey = (pivot.userData.journey as number) ?? 0;
     // a three-quarter view that reads the twists, turning slowly; the scroll journey turns it further
-    mesh.rotation.y = (opts.reduced ? 0.6 : t * 0.12) + journey * Math.PI * 0.9;
+    mesh.rotation.y = spin + journey * Math.PI * 0.9;
     pivot.rotation.set(0.42 + tiltX - journey * 0.25, tiltY, -0.12 + journey * 0.3);
     renderer.render(scene, camera);
   };
@@ -197,6 +221,12 @@ export function createSculpture(canvas: HTMLCanvasElement, opts: SculptureOption
         return;
       }
       frame(now);
+    },
+    setLook(l: Look) {
+      want.tint.set(l.tint ?? '#eceef3');
+      want.tintAmt = l.tint ? 0.35 : 0;
+      want.tangle = l.tangle;
+      want.calm = l.calm;
     },
     setVisible(v: boolean) {
       if (v === visible) return;

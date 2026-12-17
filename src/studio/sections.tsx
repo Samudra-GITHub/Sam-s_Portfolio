@@ -9,17 +9,11 @@ import { matches, MQ } from '../lib/runtime';
 import { cover } from './media';
 import { Kinetic } from './Kinetic';
 import { createField } from './field';
+import { GROUPS } from './groups';
 import './sections.css';
 
 /* ============================================================ Project universe */
 
-/** every project, grouped by the kind of work it is; the counts and the lens come from the project data */
-const GROUPS: { key: string; label: string; slugs: string[] }[] = [
-  { key: 'web', label: 'Web products', slugs: ['tarang', 'krama', 'noir-cafe', 'prahari', 'skycast'] },
-  { key: 'ai', label: 'AI and vision', slugs: ['wednesday', 'rinti-ai', 'akasha-lens', 'grama-sathi', 'niriksh-ai'] },
-  { key: 'motion', label: 'Interfaces and motion', slugs: ['personal-portfolio', 'the-waffle-house', 'orbit-os', 'previous-portfolio', 'first-website'] },
-  { key: 'embedded', label: 'Embedded', slugs: ['catch-the-rocket', 'speed-of-numbers'] },
-];
 
 
 const groupOf = (slug: string) => GROUPS.find((g) => g.slugs.includes(slug))!;
@@ -141,7 +135,8 @@ function Montage() {
   );
 }
 
-export function About() {
+/** calm: the about page's version, type only, without the montage of screens */
+export function About({ calm = false }: { calm?: boolean }) {
   const team = projects.filter((p) => p.team);
   return (
     <section id="about" className="st-about" data-reveal aria-labelledby="st-about-title">
@@ -157,7 +152,7 @@ export function About() {
         </p>
         <p className="st-body" data-r>{config.about.interests}</p>
       </div>
-      <Montage />
+      {!calm && <Montage />}
       <dl className="st-facets">
         {config.about.facets.map((f) => (
           <div key={f.key} data-r>
@@ -429,14 +424,14 @@ export function Contact() {
   const c = config.contact;
   const email = real(c.email);
   const links = [
+    { label: 'Instagram', url: real(c.instagram) },
     { label: 'GitHub', url: real(c.github) },
     { label: 'LinkedIn', url: real(c.linkedin) },
-    { label: 'Instagram', url: real(c.instagram) },
     ...c.otherLinks.map((l) => ({ label: l.label, url: real(l.url) })),
   ].filter((l): l is { label: string; url: string } => Boolean(l.url));
 
   return (
-    <section id="contact" className="st-contact" data-reveal aria-labelledby="st-contact-title">
+    <section id="contact" className="st-contact" data-ground="ink" data-reveal aria-labelledby="st-contact-title">
       <Kinetic as="h2" id="st-contact-title" className="st-contact__title" mode="drop" text={'Let’s build\nsomething.'} />
       <p className="st-lead" data-r>
         {email ? 'Write to me, or find me on any of these.' : 'The quickest way to reach me is a message on any of these.'}
