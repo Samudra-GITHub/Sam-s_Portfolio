@@ -19,6 +19,16 @@ const seen = () => {
 export default function StudioLoader() {
   const [state, setState] = useState<'on' | 'leaving' | 'off'>(() => (seen() || matches(MQ.reducedMotion) ? 'off' : 'on'));
 
+  // while the loader covers the page, nothing under it can take focus
+  useEffect(() => {
+    const site = document.getElementById('site');
+    if (state !== 'on' || !site) return;
+    site.inert = true;
+    return () => {
+      site.inert = false;
+    };
+  }, [state]);
+
   useEffect(() => {
     if (state === 'leaving') {
       // in case the lift's transitionend never arrives (a background tab, say)

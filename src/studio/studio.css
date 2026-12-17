@@ -10,10 +10,10 @@ html:has(.studio) {
 html[data-ground='ink']:has(.studio) { background: #17191d; }
 html:has(.studio) body { background: transparent; }
 
-/* a route arrives: a short fade and a little camera travel while the sculpture moves to its pose.
-   backwards fill only, so no transform stays on the page afterwards (fixed children would lose the viewport) */
+/* a route arrives: a short fade while the sculpture travels to its pose (the camera move).
+   opacity only: any transform here would make fixed children (the leaf canvas) lose the viewport mid-fade */
 .st-route { animation: st-route-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-@keyframes st-route-in { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.988); } }
+@keyframes st-route-in { from { opacity: 0; } }
 
 /* the cursor (StudioCursor.tsx): a point and a trailing ring, inverted against whatever is under them */
 html.has-st-cursor, html.has-st-cursor * { cursor: none; }

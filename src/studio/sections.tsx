@@ -422,7 +422,6 @@ const handle = (url: string) => url.replace(/\/+$/, '').split('/').pop() ?? url;
 
 export function Contact() {
   const c = config.contact;
-  const email = real(c.email);
   const links = [
     { label: 'Instagram', url: real(c.instagram) },
     { label: 'GitHub', url: real(c.github) },
@@ -434,11 +433,8 @@ export function Contact() {
     <section id="contact" className="st-contact" data-ground="ink" data-reveal aria-labelledby="st-contact-title">
       <Kinetic as="h2" id="st-contact-title" className="st-contact__title" mode="drop" text={'Let’s build\nsomething.'} />
       <p className="st-lead" data-r>
-        {email ? 'Write to me, or find me on any of these.' : 'The quickest way to reach me is a message on any of these.'}
+        The quickest way to reach me is a message on any of these.
       </p>
-      {email && (
-        <a className="st-contact__email" href={`mailto:${email}`} data-r>{email}</a>
-      )}
       <ul className="st-contact__links">
         {links.map((l) => (
           <li key={l.label} data-r>

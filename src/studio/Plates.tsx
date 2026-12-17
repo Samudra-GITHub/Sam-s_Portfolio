@@ -1,5 +1,5 @@
-import { type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { projects, paged, type Project } from '../data/projects';
 import { real } from '../lib/content';
 import { gsap } from '../lib/gsap';
@@ -47,6 +47,13 @@ function Face({ p }: { p: Project }) {
 
 function Plate({ p, n }: { p: Project; n: number }) {
   const navigate = useNavigate();
+  const { key } = useLocation();
+  const flight = useRef<gsap.core.Timeline | null>(null);
+  // a flight that outlives its plate, or a navigation made while it flies, must never land
+  useEffect(() => () => {
+    flight.current?.kill();
+    flight.current = null;
+  }, [key]);
   const live = real(p.live);
   const page = hasPage(p);
   const body = (
@@ -76,7 +83,8 @@ function Plate({ p, n }: { p: Project; n: number }) {
     const s = Math.min((innerWidth * 0.94) / r.width, (innerHeight * 0.86) / r.height);
     link.classList.add('is-flying');
     link.closest('.st-plates')?.classList.add('is-leaving');
-    gsap.timeline({ onComplete: () => navigate(to) })
+    flight.current?.kill();
+    flight.current = gsap.timeline({ onComplete: () => navigate(to) })
       .to(face, { x: innerWidth / 2 - (r.left + r.width / 2), y: innerHeight / 2 - (r.top + r.height / 2), scale: s, rotateX: 0, rotateY: 0, duration: 0.7, ease: 'expo.inOut' })
       .to(face, { opacity: 0, duration: 0.22, ease: 'power1.in' }, 0.5);
   };
