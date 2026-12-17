@@ -12,7 +12,7 @@ export default function AboutPage() {
       <header className="st-page__head">
         <h1 className="st-page__title"><span className="st-clip"><span data-line>About</span></span></h1>
       </header>
-      <About />
+      <About calm />
       <Toolkit />
       <Experiments />
       <Contact />

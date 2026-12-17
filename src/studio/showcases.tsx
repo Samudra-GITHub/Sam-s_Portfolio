@@ -102,7 +102,7 @@ export function Akasha() {
 
   const ratio = `${pair.cloudy.w} / ${pair.cloudy.h}`;
   return (
-    <article className="st-show st-ak" data-reveal aria-labelledby="w-akasha">
+    <article id="akasha" className="st-show st-ak" data-ground="paper" data-reveal aria-labelledby="w-akasha">
       <div className="st-ak__viewer" data-r>
         <div className="st-ak__views" role="tablist" aria-label="What the viewer shows">
           {VIEWS.map((v) => (
@@ -237,7 +237,7 @@ export function Rinti() {
   const s = RI_STAGES[stage];
   const b = BUDGETS[mode];
   return (
-    <article ref={root} className="st-show st-ri" data-reveal aria-labelledby="w-rinti">
+    <article ref={root} className="st-show st-ri" data-ground="ink" data-reveal aria-labelledby="w-rinti">
       <div className="st-ri__head">
         <p className="st-meta" data-r>{p.category} · {p.year}</p>
         <h3 id="w-rinti" className="st-show__name" data-r>{p.title}</h3>
@@ -333,7 +333,7 @@ export function Building() {
   if (!entry || !p) return null;
   const [lead, ...rest] = entry.screens;
   return (
-    <section id="building" className="st-building" data-reveal aria-labelledby="st-building-title">
+    <section id="building" className="st-building" data-ground="ink" data-reveal aria-labelledby="st-building-title">
       <div className="st-building__head">
         <p className="st-building__now" data-r><span aria-hidden="true" /> Currently building</p>
         <h2 id="st-building-title" className="st-building__name" data-r>{entry.nameParts ? entry.nameParts.map((n, i) => <span key={n}>{i > 0 && <wbr />}{n}</span>) : p.title}</h2>

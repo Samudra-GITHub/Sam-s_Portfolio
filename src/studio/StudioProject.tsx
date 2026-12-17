@@ -10,9 +10,10 @@ import { Contact } from './sections';
 import { CASE_ZONES, useLeaves } from './useLeaves';
 import './project.css';
 
-function Frame({ shot, tilt = 0, className = '' }: { shot: Shot; tilt?: number; className?: string }) {
+/** depth: how far the screen stands out of its stack, in px (motion.ts flies it in and leans the stack) */
+function Frame({ shot, tilt = 0, depth, className = '' }: { shot: Shot; tilt?: number; depth?: number; className?: string }) {
   return (
-    <figure className={`st-screen ${className}`} data-tilt={tilt} {...light}>
+    <figure className={`st-screen ${className}`} data-tilt={tilt} data-depth={depth} {...light}>
       <img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} loading="lazy" decoding="async" />
     </figure>
   );
@@ -45,17 +46,24 @@ function Gallery({ p }: { p: Project }) {
   const small = shots[0].w < 800;
   if (small) {
     return (
-      <div className="st-case__bed" data-r>
-        {shots.map((s, i) => <Frame key={s.src} shot={s} tilt={i % 2 ? 6 : -6} className="st-case__small" />)}
+      <div className="st-case__bed" data-stack>
+        {shots.map((s, i) => <Frame key={s.src} shot={s} tilt={i % 2 ? 6 : -6} depth={i % 2 ? 90 : 20} className="st-case__small" />)}
       </div>
     );
   }
-  const [lead, ...rest] = shots;
+  // the first three screens stand as one stack; any others follow as a plain grid
+  const stack = shots.slice(0, 3), rest = shots.slice(3);
   return (
-    <div className="st-case__wide">
-      <Frame shot={lead} tilt={-6} className="st-case__lead" />
-      {rest.map((s, i) => <Frame key={s.src} shot={s} tilt={i % 2 ? 7 : -7} className="st-case__more" />)}
-    </div>
+    <>
+      <div className={`st-case__stack st-case__stack--${stack.length}`} data-stack>
+        {stack.map((s, i) => <Frame key={s.src} shot={s} tilt={[-8, 9, -7][i]} depth={[0, 80, 150][i]} className={`st-case__layer st-case__layer--${i}`} />)}
+      </div>
+      {rest.length > 0 && (
+        <div className="st-case__wide">
+          {rest.map((s, i) => <Frame key={s.src} shot={s} tilt={i % 2 ? 7 : -7} className="st-case__more" />)}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -77,7 +85,7 @@ export default function StudioProject({ project: p }: { project: Project }) {
       <canvas ref={leafCanvas} className="st-leaves" aria-hidden="true" />
       <section className="st-case__hero" style={{ '--case-accent': p.palette.accent } as CSSProperties}>
         <p className="st-meta st-case__crumb" data-fade>
-          <Link to="/#universe">Index</Link> <span aria-hidden="true">/</span> {p.category}
+          <Link to="/projects">Index</Link> <span aria-hidden="true">/</span> {p.category}
         </p>
         <h1 className="st-case__title">
           <span className="st-clip"><span data-line>{p.title}</span></span>
@@ -90,6 +98,10 @@ export default function StudioProject({ project: p }: { project: Project }) {
               <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
+          <p className={`st-case__state${live ? ' is-live' : ''}`} data-fade>
+            <span>{live ? 'Live' : 'Not deployed'}</span>
+            {real(p.status) && p.status!.split(/(?<=\.)\s/)[0]}
+          </p>
           <div className="st-case__actions" data-fade>
             {live && (
               <Magnetic>

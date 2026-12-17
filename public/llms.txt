@@ -1,0 +1,10 @@
+# Samudra Kar
+
+> Portfolio of Samudra Kar, a designer, developer and student who builds interactive interfaces, web experiences and AI tools.
+
+## Pages
+
+- [Home](/): selected work, what is being built now, experiments and toolkit
+- [Index](/projects): every project, with its status and links
+- [About](/about): roles, interests and credited team work
+- [Contact](/contact): Instagram, GitHub and LinkedIn
